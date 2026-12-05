@@ -7,6 +7,7 @@ import { theme } from "./theme";
 import { script, type Scene } from "./script";
 import { TitleScene } from "./scenes/TitleScene";
 import { ProblemScene } from "./scenes/ProblemScene";
+import { CounterScene } from "./scenes/CounterScene";
 import { ArchitectureScene } from "./scenes/ArchitectureScene";
 import { DetectionScene } from "./scenes/DetectionScene";
 import { CorrelationScene } from "./scenes/CorrelationScene";
@@ -30,6 +31,7 @@ type SceneComponent = React.FC<{ scene: Scene; lang: Lang }>;
 const SCENE_COMPONENTS: Record<Scene["key"], SceneComponent> = {
   title: TitleScene,
   problem: ProblemScene,
+  counter: CounterScene,
   architecture: ArchitectureScene,
   detection: DetectionScene,
   correlation: CorrelationScene,

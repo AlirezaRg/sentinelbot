@@ -1,6 +1,7 @@
 export type SceneId =
   | "title"
   | "problem"
+  | "counter"
   | "architecture"
   | "detection"
   | "correlation"
@@ -26,92 +27,104 @@ export const script: { scenes: Scene[] } = {
       id: 1,
       key: "title",
       narration: {
-        en: "SentinelBot. A transparent security monitoring pipeline for Linux servers.",
-        fa: "سنتینل‌بات. یک پایپ‌لاین شفاف برای مانیتورینگ امنیتی سرورهای لینوکس.",
+        en: "This is SentinelBot. It watches a Linux server's login attempts, and it tells you when something looks wrong.",
+        fa: "این سنتینل‌بات است. تلاش‌های ورود به یک سرور لینوکس را زیر نظر می‌گیرد، و وقتی چیزی مشکوک باشد به تو خبر می‌دهد.",
       },
       caption: {
-        en: "Transparent Linux security monitoring",
-        fa: "مانیتورینگ امنیتی شفاف برای لینوکس",
+        en: "What SentinelBot actually does",
+        fa: "سنتینل‌بات دقیقاً چیکار می‌کند",
       },
     },
     {
       id: 2,
       key: "problem",
       narration: {
-        en: "Internet facing Linux servers get hit by constant SSH guessing. Buried in thousands of log lines, a real attack looks just like noise, unless something is actually watching.",
-        fa: "سرورهای لینوکسی که روی اینترنت باز هستند، دائم هدف حدس زدن رمز اس اس اچ قرار می گیرند. وسط هزاران خط لاگ، یک حمله واقعی دقیقا شبیه نویز است، مگر اینکه واقعا کسی داشته باشد نگاه کند.",
+        en: "Every time someone tries to log in over SSH, the server writes a line to its log. Most of these lines are nothing. Somewhere in here, an attacker is trying passwords, one after another.",
+        fa: "هر بار کسی بخواهد با اس‌اس‌اچ وارد سرور شود، یک خط در لاگ نوشته می‌شود. بیشتر این خط‌ها چیزی نیستند. ولی یک جایی وسط همین‌ها، یک مهاجم دارد رمزها را یکی‌یکی امتحان می‌کند.",
       },
       caption: {
-        en: "An attack hides in thousands of log lines",
-        fa: "حمله وسط هزاران خط لاگ پنهان است",
+        en: "Every login attempt writes one log line",
+        fa: "هر تلاش ورود، یک خط لاگ می‌سازد",
       },
     },
     {
       id: 3,
-      key: "architecture",
+      key: "counter",
       narration: {
-        en: "An agent on each host reads the journal, turns log lines into typed events, and sends them to a server. The server runs detection, scores the risk, correlates related detections into one incident, and shows it on a dashboard.",
-        fa: "روی هر سرور یک ایجنت لاگ ها را می خواند، به رویدادهای ساختاریافته تبدیل می کند و برای سرور می فرستد. سرور قوانین تشخیص را اجرا می کند، ریسک را امتیاز می دهد، تشخیص های مرتبط را در یک رخداد ترکیب می کند و روی داشبورد نشان می دهد.",
+        en: "SentinelBot's agent reads these lines as they're written. It counts failed attempts from the same address. One. Two. Three. Four. At five failures in five minutes, it stops counting and raises a flag.",
+        fa: "ایجنت سنتینل‌بات همین‌طور که این خط‌ها نوشته می‌شوند، آن‌ها را می‌خواند. تلاش‌های ناموفق از یک آدرس را می‌شمارد. یک. دو. سه. چهار. وقتی به پنج تا در پنج دقیقه برسد، شمارش را متوقف می‌کند و یک پرچم بالا می‌برد.",
       },
       caption: {
-        en: "Agent → Detection → Score → Correlation → Dashboard",
-        fa: "ایجنت ← تشخیص ← امتیاز ← گروه‌بندی ← داشبورد",
+        en: "5 failures in 5 minutes is the line it watches for",
+        fa: "۵ تلاش ناموفق در ۵ دقیقه، همان خطی‌ست که دنبالش است",
       },
     },
     {
       id: 4,
-      key: "detection",
+      key: "architecture",
       narration: {
-        en: "Here is a real run. Eight failed SSH logins from one address. The rule fires once it crosses five failures in five minutes, and it stays quiet after that, so one attack does not flood the dashboard with duplicates.",
-        fa: "این یک اجرای واقعی است. هشت تلاش ناموفق اس اس اچ از یک آدرس. قانون وقتی تعداد از پنج در پنج دقیقه رد شود فعال می شود، و بعدش ساکت می ماند، تا یک حمله داشبورد را پر از هشدار تکراری نکند.",
+        en: "That's the whole shape of it. An agent on the server reads the logs and forwards them. A central service checks them against rules like this one, scores how serious each finding is, and groups related findings together.",
+        fa: "کل شکل کار همین است. یک ایجنت روی سرور لاگ‌ها را می‌خواند و می‌فرستد. یک سرویس مرکزی آن‌ها را با قوانینی مثل همین یکی چک می‌کند، جدی‌بودن هر یافته را امتیاز می‌دهد، و یافته‌های مرتبط را کنار هم می‌گذارد.",
       },
       caption: {
-        en: "5 failures in 5 minutes → one detection",
-        fa: "۵ خطا در ۵ دقیقه ← یک تشخیص",
+        en: "Agent reads logs → server applies rules → scores → groups",
+        fa: "ایجنت لاگ می‌خواند ← سرور قانون اعمال می‌کند ← امتیاز ← گروه‌بندی",
       },
     },
     {
       id: 5,
-      key: "correlation",
+      key: "detection",
       narration: {
-        en: "When that same address logs in as root three minutes later, the two detections merge into one incident, with a risk score of sixty, built from three named, explainable factors.",
-        fa: "وقتی همان آدرس سه دقیقه بعد با روت لاگین می کند، دو تشخیص در یک رخداد ترکیب می شوند، با امتیاز ریسک شصت، که از سه فاکتور نام دار و قابل توضیح ساخته شده است.",
+        en: "This is what that flag actually looks like. Eight failed attempts from one address. It crossed the threshold of five, so SentinelBot recorded it, with the address, the count, and a risk score of forty.",
+        fa: "این آن پرچم است، دقیقاً همین شکلی. هشت تلاش ناموفق از یک آدرس. از آستانه‌ی پنج رد شده، پس سنتینل‌بات آن را ثبت کرده، همراه با آدرس، تعداد، و امتیاز ریسک چهل.",
       },
       caption: {
-        en: "Two detections → one incident, risk 60",
-        fa: "دو تشخیص ← یک رخداد، ریسک ۶۰",
+        en: "A real recorded detection, not a guess",
+        fa: "یک تشخیص واقعی و ثبت‌شده، نه یک حدس",
       },
     },
     {
       id: 6,
-      key: "ai",
+      key: "correlation",
       narration: {
-        en: "An optional AI analyst can explain the incident in plain language, but it only reads the facts the rules already found. It never decides that an attack happened.",
-        fa: "یک تحلیلگر هوش مصنوعی اختیاری می تواند رخداد را به زبان ساده توضیح دهد، ولی فقط فکت هایی را می خواند که قوانین از قبل پیدا کرده اند. هیچ وقت خودش تصمیم نمی گیرد که حمله ای اتفاق افتاده است.",
+        en: "Three minutes later, the same address logs in as root. On its own, that's a second flag. But because it's the same source, SentinelBot links the two together into a single incident, and raises the risk score to sixty.",
+        fa: "سه دقیقه بعد، همان آدرس با روت وارد می‌شود. این به‌تنهایی یک پرچم دوم است. ولی چون منبعش یکی است، سنتینل‌بات این دو را به هم وصل می‌کند و یک رخداد واحد می‌سازد، و امتیاز ریسک را به شصت می‌رساند.",
       },
       caption: {
-        en: "AI explains the evidence. It never decides.",
-        fa: "هوش مصنوعی شواهد را توضیح می‌دهد، نه تصمیم می‌گیرد",
+        en: "Two related flags become one incident to review",
+        fa: "دو پرچم مرتبط، یک رخداد واحد برای بررسی می‌شوند",
       },
     },
     {
       id: 7,
-      key: "evaluation",
+      key: "ai",
       narration: {
-        en: "Everything here is measured, not assumed. Eighty nine detection tests pass. The pipeline processes about twenty one thousand log lines a second, offline. And what has not been measured yet, like accuracy on real attacks, is marked exactly that: not yet measured.",
-        fa: "همه این ها اندازه گیری شده اند، نه فرض. هشتاد و نه تست تشخیص پاس می شوند. پایپ‌لاین حدود بیست و یک هزار خط لاگ در ثانیه، به صورت آفلاین پردازش می کند. و چیزهایی که هنوز اندازه گیری نشده اند، مثل دقت روی حملات واقعی، دقیقا همین طور علامت خورده اند: هنوز اندازه گیری نشده.",
+        en: "If you turn it on, an AI assistant can read that incident and write a plain-language summary, so you don't have to decode the fields yourself. It only explains what the rules already found. It doesn't get to decide anything on its own.",
+        fa: "اگر روشنش کنی، یک دستیار هوش مصنوعی می‌تواند آن رخداد را بخواند و یک خلاصه‌ی ساده بنویسد، تا خودت مجبور نباشی فیلدها را رمزگشایی کنی. فقط همان چیزی را توضیح می‌دهد که قوانین از قبل پیدا کرده‌اند. خودش هیچ تصمیمی نمی‌گیرد.",
       },
       caption: {
-        en: "85 + 89 + 115 tests passing. Honest about limits.",
-        fa: "۸۵ + ۸۹ + ۱۱۵ تست موفق. صادق درباره‌ی محدودیت‌ها",
+        en: "Optional: AI explains it in plain language",
+        fa: "اختیاری: هوش مصنوعی آن را به زبان ساده توضیح می‌دهد",
       },
     },
     {
       id: 8,
+      key: "evaluation",
+      narration: {
+        en: "I tested this with real runs, not promises. Eighty nine detection tests pass. The pipeline handles about twenty one thousand log lines a second, offline. And I'm not going to claim it catches real-world attacks perfectly, because that hasn't been measured yet.",
+        fa: "این را با اجراهای واقعی تست کرده‌ام، نه با وعده. هشتاد و نه تست تشخیص پاس می‌شوند. پایپ‌لاین حدود بیست و یک هزار خط لاگ در ثانیه را به‌صورت آفلاین پردازش می‌کند. و ادعا نمی‌کنم که حمله‌های واقعی را بی‌نقص می‌گیرد، چون این هنوز اندازه‌گیری نشده.",
+      },
+      caption: {
+        en: "Tested, measured, and honest about what isn't yet",
+        fa: "تست‌شده، اندازه‌گیری‌شده، و صادق درباره‌ی چیزی که هنوز نیست",
+      },
+    },
+    {
+      id: 9,
       key: "closing",
       narration: {
-        en: "SentinelBot. Open source, documented, and honest about its limits. Link in the description.",
-        fa: "سنتینل‌بات. متن باز، مستند، و صادق درباره محدودیت هایش. لینک در توضیحات.",
+        en: "That's SentinelBot: it reads your logs, counts the patterns that matter, and tells you when one crosses the line. It's open source, and the code is on GitHub.",
+        fa: "این بود سنتینل‌بات: لاگ‌هایت را می‌خواند، الگوهای مهم را می‌شمارد، و وقتی یکی از خط قرمز رد شود به تو می‌گوید. متن‌باز است، و کدش روی گیت‌هاب است.",
       },
       caption: {
         en: "Open source on GitHub",
