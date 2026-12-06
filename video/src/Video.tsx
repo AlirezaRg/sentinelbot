@@ -22,6 +22,11 @@ export type VideoProps = {
   // One frame count per scene, in script order. Computed from each scene's
   // recorded narration length by calculateMetadata in Root.tsx.
   sceneFrames: number[];
+  // When set, a single continuous recording covers the whole video (e.g. the
+  // user read the full script in one take) instead of one clip per scene.
+  // Scene timing is then a proportional split of this file's length, and no
+  // per-scene audio is played.
+  continuousAudioSrc?: string;
 };
 
 export const TRANSITION_FRAMES = 15;
@@ -40,9 +45,10 @@ const SCENE_COMPONENTS: Record<Scene["key"], SceneComponent> = {
   closing: ClosingScene,
 };
 
-export const Video: React.FC<VideoProps> = ({ lang, sceneFrames }) => {
+export const Video: React.FC<VideoProps> = ({ lang, sceneFrames, continuousAudioSrc }) => {
   return (
     <AbsoluteFill style={{ background: theme.bgGrad, fontFamily: theme.sans }}>
+      {continuousAudioSrc && <Audio src={continuousAudioSrc} />}
       <TransitionSeries>
         {script.scenes.map((scene, index) => {
           const Component = SCENE_COMPONENTS[scene.key];
@@ -53,7 +59,9 @@ export const Video: React.FC<VideoProps> = ({ lang, sceneFrames }) => {
             <React.Fragment key={scene.id}>
               <TransitionSeries.Sequence durationInFrames={durationInFrames}>
                 <AbsoluteFill>
-                  <Audio src={staticFile(`audio/${lang}/scene-${scene.id}.mp3`)} />
+                  {!continuousAudioSrc && (
+                    <Audio src={staticFile(`audio/${lang}/scene-${scene.id}.mp3`)} />
+                  )}
                   <Component scene={scene} lang={lang} />
                 </AbsoluteFill>
               </TransitionSeries.Sequence>

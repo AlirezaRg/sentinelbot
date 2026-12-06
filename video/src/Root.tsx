@@ -1,7 +1,7 @@
 import React from "react";
-import { Composition, Folder, type CalculateMetadataFunction } from "remotion";
+import { Composition, Folder, staticFile, type CalculateMetadataFunction } from "remotion";
 import { Video, TRANSITION_FRAMES, type VideoProps, type Lang } from "./Video";
-import { getSceneDurationsInFrames } from "./durations";
+import { getAudioDurationSeconds, getProportionalSceneFrames, getSceneDurationsInFrames } from "./durations";
 import { script } from "./script";
 
 const FPS = 30;
@@ -20,6 +20,21 @@ const makeCalculateMetadata = (
   lang: Lang,
 ): CalculateMetadataFunction<VideoProps> => {
   return async () => {
+    // A single continuous recording (the whole script read in one take)
+    // takes priority over per-scene clips when present.
+    const continuousSrc = staticFile(`audio/${lang}/full.mp3`);
+    try {
+      const continuousSeconds = await getAudioDurationSeconds(continuousSrc);
+      const sceneFrames = getProportionalSceneFrames(lang, continuousSeconds, FPS);
+      const total = Math.ceil(continuousSeconds * FPS);
+      return {
+        durationInFrames: Math.max(total, FPS),
+        props: { lang, sceneFrames, continuousAudioSrc: continuousSrc },
+      };
+    } catch {
+      // No continuous recording for this language — fall back to per-scene clips.
+    }
+
     const sceneFrames = await getSceneDurationsInFrames(lang, FPS);
     const total =
       sceneFrames.reduce((sum, frames) => sum + frames, 0) -
